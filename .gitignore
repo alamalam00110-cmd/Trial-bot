@@ -32,3 +32,31 @@ google-services.json
 
 # Android Profiling
 *.hprof
+from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
+from telegram.ext import ApplicationBuilder, CommandHandler, CallbackQueryHandler, ContextTypes
+
+TOKEN = "7944041389:AAHn6vO7tIF9oL8FrYowIGjfTt1rGPToAjI"
+
+async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    keyboard = [
+        [InlineKeyboardButton("About", callback_data="about")],
+        [InlineKeyboardButton("Help", callback_data="help")]
+    ]
+    reply_markup = InlineKeyboardMarkup(keyboard)
+    await update.message.reply_text("Welcome to Professional Bot", reply_markup=reply_markup)
+
+async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    query = update.callback_query
+    await query.answer()
+
+    if query.data == "about":
+        await query.edit_message_text("This is a professional Telegram Bot.")
+    elif query.data == "help":
+        await query.edit_message_text("Contact admin for help.")
+
+app = ApplicationBuilder().token(TOKEN).build()
+
+app.add_handler(CommandHandler("start", start))
+app.add_handler(CallbackQueryHandler(button_handler))
+
+app.run_polling()
